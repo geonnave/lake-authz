@@ -1,7 +1,7 @@
 ---
-title: Lightweight Authorization using Ephemeral Diffie-Hellman Over COSE (ELA)
+title: Authorization over Lightweight Authenticated Key Exchange
 docname: draft-ietf-lake-authz-latest
-abbrev: ELA
+abbrev: Authorization over LAKE
 ipr: trust200902
 cat: std
 submissiontype: IETF
@@ -143,10 +143,10 @@ venue:
 
 --- abstract
 
-Ephemeral Diffie-Hellman Over COSE (EDHOC) is a lightweight authenticated key exchange protocol intended for use in constrained scenarios.
-This document specifies lightweight authorization using EDHOC (ELA).
-The procedure allows authorizing enrollment of new devices using the External Authorization Data (EAD) extension point defined in EDHOC.
-ELA is applicable to zero-touch onboarding of new devices to a constrained network leveraging trust anchors installed at manufacture time.
+The Lightweight Authenticated Key Exchange (LAKE) protocol is intended for use in constrained scenarios.
+This document specifies Authorization over LAKE, a lightweight authorization procedure using LAKE.
+The procedure allows authorizing enrollment of new devices using the External Authorization Data (EAD) extension point defined in LAKE.
+Authorization over LAKE is applicable to zero-touch onboarding of new devices to a constrained network leveraging trust anchors installed at manufacture time.
 
 --- middle
 
@@ -154,19 +154,19 @@ ELA is applicable to zero-touch onboarding of new devices to a constrained netwo
 
 
 For constrained IoT deployments {{I-D.ietf-iotops-7228bis}} the overhead and processing contributed by security protocols may be significant, which motivates the specification of lightweight protocols that are optimizing, in particular, message overhead (see {{I-D.ietf-lake-reqs}}).
-This document describes lightweight authorization using EDHOC (ELA), a procedure for augmenting the lightweight authenticated Diffie-Hellman key exchange EDHOC {{RFC9528}} with third party-assisted authorization.
+This document describes Authorization over Lightweight Authenticated Key Exchange (Authorization over LAKE), a procedure for augmenting the Lightweight Authenticated Key Exchange (LAKE) protocol {{RFC9528}} with third party-assisted authorization.
 
-ELA involves a device, a domain authenticator, and an enrollment server.
+Authorization over LAKE involves a device, a domain authenticator, and an enrollment server.
 The device and domain authenticator perform mutual authentication and authorization, assisted by the enrollment server that provides relevant authorization information to the device (a "voucher") and to the authenticator. The high-level model is similar to BRSKI {{RFC8995}}.
 
-In this document, the target interaction for which authorization is needed is "enrollment", for example joining a network for the first time (e.g., {{RFC9031}}), but ELA can be applied to authorize other target interactions.
+In this document, the target interaction for which authorization is needed is "enrollment", for example joining a network for the first time (e.g., {{RFC9031}}), but the procedure can be applied to authorize other target interactions.
 
 The enrollment server may represent the manufacturer of the device, or some other party with information about the device from which a trust anchor has been pre-provisioned into the device.
 The (domain) authenticator may represent the service provider or some other party controlling access to the network in which the device is enrolling.
 
-ELA assumes that authentication between device and authenticator is performed with EDHOC {{RFC9528}} and defines the integration of a lightweight authorization procedure using the External Authorization Data (EAD) fields defined in EDHOC.
+The procedure assumes that authentication between device and authenticator is performed with LAKE {{RFC9528}} and defines the integration of a lightweight authorization procedure using the External Authorization Data (EAD) fields defined in EDHOC.
 
-ELA enables a low message count by performing authorization in parallel with authentication during an enrollment process, instead of in sequence, which is common for network access.
+Authorization over LAKE enables a low message count by performing authorization in parallel with authentication during an enrollment process, instead of in sequence, which is common for network access.
 It further reuses protocol elements from EDHOC, leading to reduced message sizes on constrained links.
 
 This protocol is applicable to a wide variety of settings, and can be mapped to different authorization architectures.
@@ -175,16 +175,18 @@ This protocol is applicable to a wide variety of settings, and can be mapped to 
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 {{RFC2119}} {{RFC8174}} when, and only when, they appear in all capitals, as shown here.
 
-Readers are expected to have an understanding of Concise Binary Object Representation (CBOR) {{RFC8949}}, Concise Data Definition Language (CDDL) {{RFC8610}}, and EDHOC {{RFC9528}}.
+Readers are expected to have an understanding of Concise Binary Object Representation (CBOR) {{RFC8949}}, Concise Data Definition Language (CDDL) {{RFC8610}}, and LAKE {{RFC9528}}.
 {{Appendix C.1 of RFC9528}} contains some basic info about CBOR.
+
+This document uses the acronym LAKE, expanded to Lightweight Authenticated Key Exchange, to denote the protocol specified as EDHOC in {{RFC9528}}. Identifiers defined literally in {{RFC9528}} or in IANA registries (e.g., the names of the EDHOC registries themselves) are unchanged.
 
 # Protocol Outline {#outline}
 
-The goal of ELA is to enable a (potentially constrained) device (U) to enroll into a domain over a constrained link.
+The goal of the procedure is to enable a (potentially constrained) device (U) to enroll into a domain over a constrained link.
 The device authenticates and enforces authorization of the (non-constrained) domain authenticator (V) with the help of a voucher conveying authorization information.
 The voucher has a similar role as in {{RFC8366}} but should be considerably more compact.
 The domain authenticator, in turn, authenticates the device and authorizes its enrollment into the domain.
-ELA also enables scenarios where only V needs to authorize U, by allowing the voucher to be optional.
+The procedure also enables scenarios where only V needs to authorize U, by allowing the voucher to be optional.
 
 The procedure is assisted by a (non-constrained) enrollment server (W) located in a non-constrained network behind the domain authenticator, e.g., on the Internet, providing information to the device (conveyed in the voucher) and to the domain authenticator as part of the protocol.
 
@@ -212,7 +214,7 @@ Note the cardinality of the involved parties. It is expected that the domain aut
 
 # Assumptions
 
-ELA supports both the case where U is the EDHOC Initiator and the case where U is the EDHOC Responder.
+The procedure supports both the case where U is the EDHOC Initiator and the case where U is the EDHOC Responder.
 For clarity, this document presents the protocol with U as the Initiator, except in {{reverse-u-responder}}, which presents the case where U is the Responder.
 
 The protocol is based on the following pre-existing relations between the device (U), the domain authenticator (V), and the enrollment server (W), see {{fig-trust}}.
@@ -310,7 +312,7 @@ In this way, LOC_W does not need to change when a new PK_W is introduced.
 
 ## Overview {#protocol-overview}
 
-The ELA protocol consists of three security sessions going on in parallel:
+The protocol consists of three security sessions going on in parallel:
 
 1. The EDHOC session between device (U) and (domain) authenticator (V)
 2. Voucher Request/Response between authenticator (V) and enrollment server (W)
@@ -365,13 +367,13 @@ U                              V                                       W
 |                              |                                       |
 
 ~~~~~~~~~~~
-{: #fig-protocol title="Overview of ELA: W-assisted authorization of U and V to each other: EDHOC between U and V, and Voucher Request/Response between V and W. Before the protocol, V and W are assumed to have established a secure channel and performed proof of possession of relevant keys. Credential lookup of CRED_U may involve W or other credential database." artwork-align="center"}
+{: #fig-protocol title="Overview of Authorization over LAKE: W-assisted authorization of U and V to each other: EDHOC between U and V, and Voucher Request/Response between V and W. Before the protocol, V and W are assumed to have established a secure channel and performed proof of possession of relevant keys. Credential lookup of CRED_U may involve W or other credential database." artwork-align="center"}
 
 
 
 ## Reuse of EDHOC {#reuse}
 
-The ELA protocol illustrated in {{fig-protocol}} reuses several components of EDHOC:
+The protocol illustrated in {{fig-protocol}} reuses several components of EDHOC:
 
 * SUITES_I includes the cipher suite for EDHOC selected by U, and also defines the algorithms used between U and W (see {{Section 3.6 of RFC9528}}):
 
@@ -411,9 +413,9 @@ info = (
 )
 ~~~~~~~~~~
 
-Finally, since the ELA authorization flow happens in EDHOC message_3 and message_4, ELA is also compatible with EDHOC application profiles, as defined in {{I-D.ietf-lake-app-profiles}} where advertisement of supported profiles happens in message_1 and message_2.
-This can be used, for example, to enable U or V to learn about each other's capability for executing the ELA protocol, see {{ela-profile}}.
-Specifically, support for ELA can be advertised by indicating support for EAD items defined in this document.
+Finally, since the authorization flow happens in EDHOC message_3 and message_4, the protocol is also compatible with EDHOC application profiles, as defined in {{I-D.ietf-lake-app-profiles}} where advertisement of supported profiles happens in message_1 and message_2.
+This can be used, for example, to enable U or V to learn about each other's capability for executing this protocol, see {{ela-profile}}.
+Specifically, support for this protocol can be advertised by indicating support for EAD items defined in this document.
 
 ## Device <-> Enrollment Server (U <-> W) {#U-W}
 
@@ -607,7 +609,7 @@ where
 * SS is the selected cipher suite used in the EDHOC session between U and V.
 * EK_CT is either an ephemeral DH public key or a KEM ciphertext set by U, as defined in {{U-W}}.
 * H_12 corresponds to H(H(message_1), message_2). It is computed as defined in {{voucher}}.
-* ID_CRED_U is an identifier of CRED_U and is used as the identity of U during ELA execution, see {{device}}. It is encoded as in {{voucher}}.
+* ID_CRED_U is an identifier of CRED_U and is used as the identity of U during protocol execution, see {{device}}. It is encoded as in {{voucher}}.
 * Fetch_CRED_U is a flag indicating whether W should try to retrieve and return the credential CRED_U corresponding to ID_CRED_U.
 
 #### Processing in W
@@ -659,7 +661,7 @@ where
 * Voucher, with label 1, is defined in {{voucher}}, if present.
 * CRED_U, with label 2, is the credential of U corresponding to ID_CRED_U passed in the voucher request. CRED_U is included only if Fetch_CRED_U was set in the voucher request and W successfully retrieved the credential.
 
-The map labels are taken from the "ELA Voucher Response Parameters" registry, see {{iana-vres}}.
+The map labels are taken from the "Voucher Response Parameters" registry, see {{iana-vres}}.
 Since both parameters are optional, the use of labels allows V to determine which of them is present in the Voucher_Response.
 The labels also allow extending the Voucher_Response with additional parameters.
 
@@ -673,7 +675,7 @@ V MUST ignore any parameter with a label that it does not recognize.
 If the voucher response is successfully received from W, then V responds to U with EDHOC message_4 as described in {{V_4}}.
 
 ## Error Handling {#err-handling}
-This section specifies a new EDHOC error code and how it is used in ELA.
+This section specifies a new EDHOC error code and how it is used by this protocol.
 
 ### EDHOC Error "Access denied"
 
@@ -716,7 +718,7 @@ Where:
 
 ### Error handling in W, V, and U
 
-ELA uses the EDHOC Error "Access denied" in the following way:
+This protocol uses the EDHOC Error "Access denied" in the following way:
 
 * W generates error_content and transfers it to V via the secure connection.
   If REJECT_TYPE is 1, then REJECT_INFO is encrypted from W to U using the EDHOC AEAD algorithm.
@@ -787,18 +789,18 @@ Note that Voucher_Info and Voucher are carried in EDHOC message_3 and message_4,
       |   ?EAD_4 = (-TBD2, Voucher)   |
       |                               |
 ~~~~~~~~~~~
-{: #fig-u-initiator title="In ELA regular flow, U is the EDHOC Initiator." artwork-align="center"}
+{: #fig-u-initiator title="In the regular flow, U is the EDHOC Initiator." artwork-align="center"}
 
-In the ELA regular flow, once message_4 processing is finalized (including processing of EAD_4), both U and V are authorized to interact.
+In the regular flow, once message_4 processing is finalized (including processing of EAD_4), both U and V are authorized to interact.
 
 ### U is the Responder {#u-responder}
 
-ELA also works with U as the EDHOC Responder, a setup referred to as the "ELA reverse flow", as shown in {{fig-u-responder}}.
+The protocol also works with U as the EDHOC Responder, a setup referred to as the "reverse flow", as shown in {{fig-u-responder}}.
 
 This variant is presented as a set of changes to the regular protocol flow.
-That is, this section only describes the differences in processing, when compared to the ELA regular flow.
+That is, this section only describes the differences in processing, when compared to the regular flow.
 
-Here is a summary of the changes needed in the ELA reverse flow:
+Here is a summary of the changes needed in the reverse flow:
 
 * Voucher_Info and Voucher are transported in EDHOC message_2 and message_3, respectively (instead of message_3 and message_4).
 * The EAD_2 and EAD_3 fields carry critical EAD items identified with labels -TBD1 and -TBD2, respectively.
@@ -837,9 +839,9 @@ Here is a summary of the changes needed in the ELA reverse flow:
       |                               |
       |                               |
 ~~~~~~~~~~~
-{: #fig-u-responder title="ELA when U is the EDHOC Responder." artwork-align="center"}
+{: #fig-u-responder title="Reverse flow, where U is the EDHOC Responder." artwork-align="center"}
 
-The following sections detail how the processing of ELA reverse flow changes in each of the three security sessions (U-W, U-V, V-W), when compared to the baseline ELA regular flow described in sections {{protocol-overview}} to {{err-handling}}.
+The following sections detail how the processing of the reverse flow changes in each of the three security sessions (U-W, U-V, V-W), when compared to the baseline regular flow described in sections {{protocol-overview}} to {{err-handling}}.
 
 #### Reverse U <-> W {#reverse-u-w}
 
@@ -877,7 +879,7 @@ Message 3:
 * V sends message_3 with critical EAD item (-TBD2, Voucher) included in EAD_3.
 * U processes message_3 and the EAD item in EAD_3.
 
-The ELA reverse flow does not require sending a final EDHOC message_4.
+The reverse flow does not require sending a final EDHOC message_4.
 
 #### Reverse V <-> W {#reverse-v-w}
 
@@ -891,7 +893,7 @@ Processing in W happens as specified in {{voucher_request}}.
 
 ### Interoperability considerations
 
-A Device (U) MUST implement one of the ELA flows, and it MAY choose to implement both.
+A Device (U) MUST implement one of the two flows, and it MAY choose to implement both.
 
 V MUST support both regular and reverse flows.
 
@@ -974,26 +976,26 @@ In case of error, two cases should be considered:
 
 This specification builds on and reuses many of the security constructions of EDHOC, e.g., shared secret calculation and key derivation.
 The security considerations of EDHOC {{RFC9528}} apply with modifications discussed here.
-These considerations apply to the ELA regular flow.
-For considerations about the ELA reverse flow, see {{reverse-u-responder}}.
+These considerations apply to the regular flow.
+For considerations about the reverse flow, see {{reverse-u-responder}}.
 
 The Voucher_Info and Voucher structs are sent over authenticated channels that are confidentiality and integrity protected between U and V, i.e., in EDHOC fields EAD_3 and EAD_4.
-While ELA reuses several components of EDHOC, it does not reuse keys from EDHOC (such as the ephemeral key G_X when using DH) to protect the fields Voucher_Info and Voucher.
+While the protocol reuses several components of EDHOC, it does not reuse keys from EDHOC (such as the ephemeral key G_X when using DH) to protect the fields Voucher_Info and Voucher.
 Reuse of G_X is avoided since ephemeral keys are expected to be used only once.
 Similarly, when the EDHOC key exchange algorithm is a KEM, a fresh encapsulation is performed for each session.
 
-ELA is compatible with the currently standardized Diffie-Hellman shared secret derivation of EDHOC.
-Considering cryptographic recommendations by government agencies and the industry, ELA is also compatible with post-quantum cryptography primitives for deriving a shared secret, namely via the EK_CT field which can contain a KEM ciphertext according to the selected cipher suite.
+The protocol is compatible with the currently standardized Diffie-Hellman shared secret derivation of EDHOC.
+Considering cryptographic recommendations by government agencies and the industry, the protocol is also compatible with post-quantum cryptography primitives for deriving a shared secret, namely via the EK_CT field which can contain a KEM ciphertext according to the selected cipher suite.
 Post-quantum KEMs that could be used in EDHOC are currently under standardization in COSE {{I-D.ietf-jose-pqc-kem}}.
 
 EDHOC provides identity protection of the Initiator, here the device.
-In ELA, the device U shares its identity with an authenticated V, albeit before knowing (via the Voucher received from W) whether U is authorized to interact with V.
+In this protocol, the device U shares its identity with an authenticated V, albeit before knowing (via the Voucher received from W) whether U is authorized to interact with V.
 
 V may rely on W for lookup of CRED_U from ID_CRED_U, or this credential lookup function may be separate from the authorization function of W, see {{V_3}}.
-The trust model used here is that U reveals its identity to any V, before knowing if the ELA authorization flow will be successfully completed.
+The trust model used here is that U reveals its identity to any V, before knowing if the authorization flow will be successfully completed.
 In onboarding use cases, U MAY choose to use an onboarding-only identity, whereas future operational communications can use a different identity under the already established secure channel.
 
-In the ELA regular flow, EDHOC message_4 is mandatory if it carries the Voucher.
+In the regular flow, EDHOC message_4 is mandatory if it carries the Voucher.
 Implementations MUST NOT omit message_4 when vouchers in message_4 are in use.
 
 # IANA Considerations  {#iana}
@@ -1031,11 +1033,11 @@ IANA has registered the following entry in the "Well-Known URIs" registry, using
 * Status: permanent
 * Related information: None
 
-## ELA Voucher Response Parameters Registry {#iana-vres}
+## Voucher Response Parameters Registry {#iana-vres}
 
 IANA has created a new registry under the registry group "Ephemeral Diffie-Hellman Over COSE (EDHOC)" as follows:
 
-Registry Name: ELA Voucher Response Parameters
+Registry Name: Voucher Response Parameters
 
 Reference: \[\[this document\]\]
 
@@ -1046,13 +1048,13 @@ For registrations made by IETF documents, the IETF is listed as Change Controlle
 | Name | Label | CBOR Type | Description | Change Controller | Reference |
 | Voucher | 1 | bstr | Voucher, prepared by the Enrollment Server (W) | IETF | \[\[this document\]\] |
 | CRED_U | 2 | bstr | Authentication credential of the Device (U) | IETF | \[\[this document\]\] |
-{: #vres-table title="ELA Voucher Response Parameters" cols="l r l l l l"}
+{: #vres-table title="Voucher Response Parameters" cols="l r l l l l"}
 
 | Range | Registration Procedures |
 | -65536 to -25 | Specification Required |
 | -24 to 23 | Standards Action with Expert Review |
 | 24 to 65535 | Specification Required |
-{: #vres-procedures title="Registration Procedures for ELA Voucher Response Parameters" cols="l l"}
+{: #vres-procedures title="Registration Procedures for Voucher Response Parameters" cols="l l"}
 
 Expert reviewers should take into consideration the guidelines in {{Section 10.11 of RFC9528}}.
 
@@ -1142,22 +1144,22 @@ Note for IANA reviewers: the preferred value range is 0-255 (Expert Review).
 
 # Optimization Strategies {#optimization-strat}
 
-When ELA is used for zero-touch enrollment of IoT devices, U may have little to no knowledge about Vs that are available in its vicinity.
+When the protocol is used for zero-touch enrollment of IoT devices, U may have little to no knowledge about Vs that are available in its vicinity.
 This may lead to situations where U retries several times at different Vs until it finds one that works.
 This section presents two optimization strategies and different approaches to implement it.
 These strategies were developed to address scenarios where Vs are radio gateways to which U wants to enroll, but may also be applicable to other use cases.
 
 ## Using EDHOC Application Profiles {#ela-profile}
 
-This section provides an example of how support for ELA can be advertised using EDHOC application profiles (see {{Section 3.9 of RFC9528}}).
+This section provides an example of how support for this protocol can be advertised using EDHOC application profiles (see {{Section 3.9 of RFC9528}}).
 
 The specification at {{I-D.ietf-lake-app-profiles}} defines mechanisms to describe and distribute parameters regarding the supported capabilities of EDHOC peers.
 Specifically, {{Section 5 of I-D.ietf-lake-app-profiles}} describes how EDHOC peers can advertise supported profiles by using fields EAD_1 and EAD_2 in EDHOC message_1 and message_2, respectively.
 
-Since the ELA regular flow uses message_3 and message_4, peers can advertise support for ELA, and refrain from attempting the protocol in case one does not support it.
+Since the regular flow uses message_3 and message_4, peers can advertise support for this protocol, and refrain from attempting the protocol in case one does not support it.
 In the case of the reverse flow, V can advertise a profile in message_1, while the protocol happens in message_2 and message_3.
 
-For example, to advertise support for ELA in the regular flow, U prepares EAD_1 containing an item where ead_label = -TBD_EAD_LABEL and ead_value encodes a profile_id_with_eads, containing the following value:
+For example, to advertise support for this protocol in the regular flow, U prepares EAD_1 containing an item where ead_label = -TBD_EAD_LABEL and ead_value encodes a profile_id_with_eads, containing the following value:
 
 ~~~~~~~~~~~
 <<
@@ -1185,14 +1187,14 @@ Where APP-PROF-EXTENSIVE corresponds to a well-known EDHOC application profile, 
 Note to RFC Editor: Please replace all occurrences of TBD_EAD_LABEL with the value assigned by IANA to the "Supported LAKE application profiles" entry in the "EDHOC External Authorization Data" registry, as requested in {{Section 11.5 of I-D.ietf-lake-app-profiles}}.
 Please remove this note before publication.
 
-## V advertises support for ELA {#strat-advertise}
+## V advertises support for Authorization over LAKE {#strat-advertise}
 
 In this strategy, V shares some information (V_INFO) with a potential U, that can help it decide whether to try to enroll with that V.
 
 The exact contents of the V_INFO structure, as well as the mechanism used to transport it, will depend on the underlying communication technology and also on application needs.
 For example, V_INFO may state that:
 
-- V implements ELA -- similarly to how EAPOL {{IEEE802.1X}} frames state support for IEEE 802.1X.
+- V implements Authorization over LAKE -- similarly to how EAPOL {{IEEE802.1X}} frames state support for IEEE 802.1X.
 
 - V is part of a certain domain -- similarly to how Eduroam {{RFC7593}} is used in the SSID field of IEEE 802.11 packets
 
@@ -1244,18 +1246,18 @@ Depending on the network type, a solicitation packet may also be needed, as is t
 
            ( ... protocol continues normally ... )
 ~~~~~~~~~~~
-{: #fig-adv-beacon title="Advertising ELA using V_INFO in network-layer beacons." artwork-align="center"}
+{: #fig-adv-beacon title="Advertising Authorization over LAKE using V_INFO in network-layer beacons." artwork-align="center"}
 
 This strategy can be used, for example, in IEEE 802.15.4, where an Enhanced Beacon {{IEEE802.15.4}} can be used to transmit V_INFO.
 Specifically, a new information element for carrying V_INFO can be defined according to {{RFC8137}}.
 
-This approach has the advantage of requiring minimal changes to the regular protocol as presented in {{protocol-overview}}, i.e., it does not require using the ELA reverse flow.
+This approach has the advantage of requiring minimal changes to the regular protocol as presented in {{protocol-overview}}, i.e., it does not require using the reverse flow.
 It requires, however, some profiling of the lower layer beacons.
 
 ### V_INFO in EAD_1 {#adv-ead1}
 
-The ELA reverse flow (see {{reverse-u-responder}}) allows implementing advertising where U first sends a trigger packet, in the format of a CoAP request that is broadcasted to the network.
-When a suitable V receives the solicitation, if it implements ELA, it should respond with an EDHOC message_1 whose EAD_1 has value V_INFO (see {{strat-advertise}}).
+The reverse flow (see {{reverse-u-responder}}) allows implementing advertising where U first sends a trigger packet, in the format of a CoAP request that is broadcasted to the network.
+When a suitable V receives the solicitation, if it implements this protocol, it should respond with an EDHOC message_1 whose EAD_1 has value V_INFO (see {{strat-advertise}}).
 
 ~~~~~~~~~~~ aasvg
 +-------+--------+                +-------+--------+
@@ -1274,9 +1276,9 @@ When a suitable V receives the solicitation, if it implements ELA, it should res
 
      ( ... reverse flow continues normally ... )
 ~~~~~~~~~~~
-{: #fig-adv-ead1 title="Advertising ELA using V_INFO in EAD_1, employing the EDHOC reverse flow with U as responder." artwork-align="center"}
+{: #fig-adv-ead1 title="Advertising Authorization over LAKE using V_INFO in EAD_1, employing the EDHOC reverse flow with U as responder." artwork-align="center"}
 
-Note that V will only reply if it supports ELA.
+Note that V will only reply if it supports this protocol.
 V_INFO can be structured to contain only an optional domain identifier:
 
 ~~~ cddl
@@ -1285,13 +1287,13 @@ V_INFO = (
 )
 ~~~
 
-This approach enables a simple filtering mechanism, where only Vs that support ELA will reply.
+This approach enables a simple filtering mechanism, where only Vs that support this protocol will reply.
 In addition, it may not require layer-two profiling (in case the network allows transporting data before authorization).
 
 ### V_INFO in a CoAP Message over Multicast {#adv-coap-mult}
 
 In this approach, V periodically sends a CoAP request message over multicast conveying V_INFO as its payload, see {{fig-adv-coap-mult}}.
-Upon receiving one or more CoAP messages and processing V_INFO, U can decide whether or not to initiate the ELA protocol with a given V.
+Upon receiving one or more CoAP messages and processing V_INFO, U can decide whether or not to initiate the protocol with a given V.
 Next, U can act as Initiator and start an EDHOC session with V by transporting EDHOC messages over CoAP (see {{Appendix A.2 of RFC9528}}).
 When doing so, the application can either keep U acting as a server and thus employ the EDHOC reverse message flow, or implement a CoAP client and thus employ the EDHOC forward message flow.
 The latter builds on the assumption that V also implements a CoAP server.
@@ -1303,7 +1305,7 @@ The latter builds on the assumption that V also implements a CoAP server.
 |        U         |                        |        V         |
 +------------------+                        +------------------+
          |                                           |
-         |          POST /ela-advertisement          |
+         |         POST /authz-advertisement         |
          |<------------------------------------------+
          |     CoAP multicast (contains V_INFO)      |
          |                                           |
@@ -1321,7 +1323,7 @@ The latter builds on the assumption that V also implements a CoAP server.
             ( ... protocol continues normally ... )
 
 ~~~~~~~~~~~
-{: #fig-adv-coap-mult title="Advertising ELA using the network layer." artwork-align="center"}
+{: #fig-adv-coap-mult title="Advertising Authorization over LAKE using the network layer." artwork-align="center"}
 
 The V_INFO structure is sent as part of the CoAP payload.
 It is encoded as a CBOR sequence:
@@ -1340,7 +1342,7 @@ This section presents high level examples of the protocol execution.
 Note: the examples below include samples of access policies used by W. These are provided for the sake of completeness only, since the authorization mechanism used by W is out of scope in this document.
 
 ## Minimal {#example_minimal}
-This is a simple example that demonstrates a successful execution of ELA.
+This is a simple example that demonstrates a successful execution of the protocol.
 
 Premises:
 
